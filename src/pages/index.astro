@@ -1,5 +1,5 @@
 ---
-import { createStorefrontViewModel } from "@viewmodels/storefront.viewmodel"
+import { createStorefrontPresenter } from "@presenters/storefront.presenter"
 import { NavbarIsland } from "@views/components/NavbarIsland"
 import BaseLayout from "@views/layouts/BaseLayout.astro"
 import CustomerReviewsSection from "@views/sections/CustomerReviewsSection.astro"
@@ -12,31 +12,30 @@ import SubscribeSection from "@views/sections/SubscribeSection.astro"
 import SuperQualitySection from "@views/sections/SuperQualitySection.astro"
 
 /**
- * Root landing page composition binder (MVVM + ISP).
+ * Root landing page composition root (MVP + ISP + DIP).
  *
  * Responsibilities:
- * - Instantiates `StorefrontViewModel` via `createStorefrontViewModel()` at build/request time.
- * - Passes only narrow, read-only prop slices (`vm.navbar`, `vm.hero`, etc.) to each section.
+ * - Instantiates `StorefrontPresenter` via `createStorefrontPresenter()` at build/request time.
+ * - Passes narrow, read-only prop slices (`presenter.navbar`, `presenter.hero`, etc.) to each section.
  * - Controls Astro Islands hydration:
- *   - `NavbarIsland` uses `client:load` so the above-the-fold mobile menu drawer is interactive immediately.
- *   - Static sections (`PopularProductsSection`, `ServicesSection`, etc.) ship 0 KB of client JS.
+ *   - `NavbarIsland` uses `client:idle` so above-the-fold navigation hydrates without blocking paint.
+ *   - Static sections ship 0 KB of client JavaScript.
  */
-const vm = createStorefrontViewModel()
+const presenter = createStorefrontPresenter()
 ---
 
-<BaseLayout meta={vm.meta}>
-    <!-- `client:load` hydrates the navbar immediately on page load for instant mobile drawer interaction. -->
-    <NavbarIsland {...vm.navbar} client:load />
+<BaseLayout meta={presenter.meta}>
+    <NavbarIsland {...presenter.navbar} client:idle />
 
     <main>
-        <HeroSection {...vm.hero} />
-        <PopularProductsSection {...vm.popularProducts} />
+        <HeroSection {...presenter.hero} />
+        <PopularProductsSection {...presenter.popularProducts} />
         <SuperQualitySection />
-        <ServicesSection {...vm.services} />
+        <ServicesSection {...presenter.services} />
         <SpecialOffersSection />
-        <CustomerReviewsSection {...vm.customerReviews} />
+        <CustomerReviewsSection {...presenter.customerReviews} />
         <SubscribeSection />
     </main>
 
-    <FooterSection {...vm.footer} />
+    <FooterSection {...presenter.footer} />
 </BaseLayout>

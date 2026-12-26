@@ -7,7 +7,7 @@ import type { SiteMeta } from "@models/storefront.model"
  * Renders SEO metadata, Google Fonts (`Palanquin` & `Montserrat`), and global Tailwind v4 styles.
  */
 interface Props {
-    /** Document metadata slice supplied by `StorefrontViewModel.meta`. */
+    /** Document metadata slice supplied by `StorefrontPresenter.meta`. */
     meta: SiteMeta
 }
 
@@ -31,7 +31,8 @@ const { meta } = Astro.props
         />
         <title>{meta.title}</title>
     </head>
-    <body class="min-h-screen antialiased bg-background text-foreground selection:bg-primary/15 selection:text-primary">
+    <body
+        class="min-h-screen bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary">
         <slot />
     </body>
 </html>

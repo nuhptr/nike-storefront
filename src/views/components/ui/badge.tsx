@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import type * as React from "react"
-import { cn } from "@views/components/ui/cn"
+import { mergeClasses } from "@views/components/ui/merge-classes"
 
 /**
  * Tailwind CSS v4 variant definitions for `Badge` labels (OCP).
@@ -33,6 +33,10 @@ export interface BadgeProps
  */
 export function Badge({ className, variant, ...props }: BadgeProps) {
     return (
-        <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+        <span
+            data-slot="badge"
+            className={mergeClasses(badgeVariants({ variant }), className)}
+            {...props}
+        />
     )
 }

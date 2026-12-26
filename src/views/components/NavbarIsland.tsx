@@ -1,34 +1,25 @@
 import { useStore } from "@nanostores/react"
-import { Menu } from "lucide-react"
 import type { NavLink } from "@models/storefront.model"
-import { navbarViewModel } from "@viewmodels/navbar.viewmodel"
+import { navbarPresenter } from "@presenters/navbar.presenter"
+import { MobileNavSheet } from "@views/components/MobileNavSheet"
 import { buttonVariants } from "@views/components/ui/button"
-import { cn } from "@views/components/ui/cn"
-import { Separator } from "@views/components/ui/separator"
-import {
-    Sheet,
-    SheetClose,
-    SheetDescription,
-    SheetPopup,
-    SheetTitle,
-    SheetTrigger,
-} from "@views/components/ui/sheet"
+import { mergeClasses } from "@views/components/ui/merge-classes"
 
 /** Props accepted by `NavbarIsland`. */
 interface NavbarIslandProps {
-    /** Primary navigation links supplied by `StorefrontViewModel.navbar`. */
+    /** Primary navigation links supplied by `StorefrontPresenter.navbar`. */
     readonly navLinks: readonly NavLink[]
 }
 
 /**
- * Interactive top navigation bar with a Base UI `Sheet` mobile drawer.
- * Binds open/close state to `navbarViewModel`.
+ * Interactive top navigation bar binding drawer visibility to `navbarPresenter` (MVP).
+ * Renders desktop navigation links and delegates mobile drawer rendering to `MobileNavSheet`.
  *
  * @param props - Navigation link items to render across desktop and mobile views.
  */
 export function NavbarIsland({ navLinks }: NavbarIslandProps) {
-    /** Subscribes to the shared `navbarViewModel` Nano Store controlling mobile sheet visibility. */
-    const isMenuOpen = useStore(navbarViewModel.$isMenuOpen)
+    /** Subscribes to the shared `navbarPresenter` Nano Store controlling mobile sheet visibility. */
+    const isMenuOpen = useStore(navbarPresenter.$isMenuOpen)
 
     return (
         <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
@@ -43,17 +34,18 @@ export function NavbarIsland({ navLinks }: NavbarIslandProps) {
                         alt="Nike Storefront home"
                         width={130}
                         height={29}
+                        loading="eager"
                         className="h-7 w-auto"
                     />
                 </a>
 
                 <ul className="hidden items-center gap-10 lg:flex">
-                    {navLinks.map((item) => (
-                        <li key={item.href}>
+                    {navLinks.map((navigationLink) => (
+                        <li key={navigationLink.href}>
                             <a
-                                href={item.href}
+                                href={navigationLink.href}
                                 className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none">
-                                {item.label}
+                                {navigationLink.label}
                             </a>
                         </li>
                     ))}
@@ -62,91 +54,23 @@ export function NavbarIsland({ navLinks }: NavbarIslandProps) {
                 <div className="hidden items-center gap-3 lg:flex">
                     <a
                         href="#contact-us"
-                        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+                        className={mergeClasses(buttonVariants({ variant: "ghost", size: "sm" }))}>
                         Sign in
                     </a>
                     <a
                         href="#products"
-                        className={cn(buttonVariants({ variant: "default", size: "sm" }))}>
+                        className={mergeClasses(
+                            buttonVariants({ variant: "default", size: "sm" }),
+                        )}>
                         Explore now
                     </a>
                 </div>
 
-                <div className="lg:hidden">
-                    <Sheet
-                        open={isMenuOpen}
-                        onOpenChange={(open) => navbarViewModel.setMenuOpen(open)}>
-                        <SheetTrigger
-                            aria-label="Open navigation menu"
-                            aria-expanded={isMenuOpen}
-                            className={cn(buttonVariants({ variant: "outline", size: "icon" }))}>
-                            <Menu className="size-5" aria-hidden="true" />
-                        </SheetTrigger>
-
-                        <SheetPopup aria-label="Mobile navigation">
-                            <div className="flex flex-col gap-1 pr-10">
-                                <SheetTitle>Nike Storefront</SheetTitle>
-                                <SheetDescription>
-                                    Explore new drops and summer collections.
-                                </SheetDescription>
-                            </div>
-
-                            <Separator className="my-5" />
-
-                            {/*
-                              Base UI `render` prop composes `<a href>` directly into `SheetClose`
-                              so clicking a link both navigates and dismisses the drawer without nesting buttons/links.
-                            */}
-                            <nav aria-label="Mobile links" className="flex flex-col gap-2">
-                                {navLinks.map((item) => (
-                                    <SheetClose
-                                        key={item.href}
-                                        render={
-                                            <a
-                                                href={item.href}
-                                                className="rounded-xl px-3.5 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-accent">
-                                                {item.label}
-                                            </a>
-                                        }
-                                    />
-                                ))}
-                            </nav>
-
-                            <div className="mt-auto flex flex-col gap-3 pt-6">
-                                <SheetClose
-                                    render={
-                                        <a
-                                            href="#products"
-                                            className={cn(
-                                                buttonVariants({
-                                                    variant: "default",
-                                                    size: "default",
-                                                }),
-                                                "w-full",
-                                            )}>
-                                            Explore now
-                                        </a>
-                                    }
-                                />
-                                <SheetClose
-                                    render={
-                                        <a
-                                            href="#contact-us"
-                                            className={cn(
-                                                buttonVariants({
-                                                    variant: "outline",
-                                                    size: "default",
-                                                }),
-                                                "w-full",
-                                            )}>
-                                            Sign in
-                                        </a>
-                                    }
-                                />
-                            </div>
-                        </SheetPopup>
-                    </Sheet>
-                </div>
+                <MobileNavSheet
+                    navLinks={navLinks}
+                    isMenuOpen={isMenuOpen}
+                    onOpenChange={(isOpen) => navbarPresenter.setMenuOpen(isOpen)}
+                />
             </nav>
         </header>
     )

@@ -2,27 +2,27 @@ import { useStore } from "@nanostores/react"
 import { Check } from "lucide-react"
 import { useMemo } from "react"
 import type { ShoeVariant } from "@models/storefront.model"
-import { createHeroShowcaseViewModel } from "@viewmodels/hero-showcase.viewmodel"
+import { createHeroShowcasePresenter } from "@presenters/hero-showcase.presenter"
 import { Badge } from "@views/components/ui/badge"
 
 /** Props accepted by `HeroShowcaseIsland`. */
 interface HeroShowcaseIslandProps {
-    /** Selectable sneaker variants supplied by `StorefrontViewModel.hero.shoes`. */
+    /** Selectable sneaker variants supplied by `StorefrontPresenter.hero.shoes`. */
     readonly shoes: readonly ShoeVariant[]
 }
 
 /**
  * Interactive Hero sneaker showcase island.
- * Elevates the active LCP sneaker image with `fetchPriority="high"` and renders
- * accessible radio-backed choice cards styled via `:has(> input:checked)`.
+ * Elevates the active LCP sneaker image with `loading="eager"` and `fetchPriority="high"`,
+ * and renders accessible radio-backed choice cards styled via `:has(> input:checked)`.
  *
  * @param props - Sneaker variants displayed in the showcase and thumbnail selector.
  */
 export function HeroShowcaseIsland({ shoes }: HeroShowcaseIslandProps) {
-    /** Instantiate the Nano Stores ViewModel once per variant list so state survives re-renders. */
-    const vm = useMemo(() => createHeroShowcaseViewModel(shoes), [shoes])
-    /** Subscribe this React island to the computed `$activeShoe` atom from `HeroShowcaseViewModel`. */
-    const activeShoe = useStore(vm.$activeShoe)
+    /** Instantiate the Nano Stores Presenter once per variant list so state survives re-renders. */
+    const presenter = useMemo(() => createHeroShowcasePresenter(shoes), [shoes])
+    /** Subscribe this React island to the computed `$activeShoe` atom from `HeroShowcasePresenter`. */
+    const activeShoe = useStore(presenter.$activeShoe)
 
     return (
         <div className="hero-canvas-bg relative flex flex-1 flex-col items-center justify-center rounded-3xl border border-border/70 bg-hero-canvas bg-cover bg-center px-6 pt-12 pb-28 sm:px-10 xl:min-h-170">
@@ -34,39 +34,31 @@ export function HeroShowcaseIsland({ shoes }: HeroShowcaseIslandProps) {
                 </Badge>
             </div>
 
-            {/*
-              Hero LCP image: `fetchPriority="high"` (without `loading="lazy"`) tells the browser
-              to prioritize downloading this image first to improve Largest Contentful Paint.
-            */}
             <img
                 src={activeShoe.bigShoe}
                 alt={`${activeShoe.name} in ${activeShoe.colorway}`}
                 width={610}
                 height={500}
+                loading="eager"
                 fetchPriority="high"
                 className="relative z-10 max-h-95 w-auto object-contain drop-shadow-hero-shoe transition-all duration-300 sm:max-h-110"
             />
 
-            {/*
-              Choice card radio group: each `<label>` wraps a screen-reader-only focusable `<input type="radio">`.
-              Selection styling uses `.shoe-choice-card:has(> input:checked)` with a constant 2px transparent border
-              so switching shoes never triggers layout shift.
-            */}
-            <fieldset className="absolute -bottom-10 inset-x-4 z-20 mx-auto max-w-lg border-0 p-0 sm:inset-x-auto">
+            <fieldset className="absolute inset-x-4 -bottom-10 z-20 mx-auto max-w-lg border-0 p-0 sm:inset-x-auto">
                 <legend className="visually-hidden">Choose featured Nike shoe colorway</legend>
                 <div className="grid grid-cols-3 gap-3 sm:gap-5">
-                    {vm.variants.map((shoe) => {
-                        const isSelected = shoe.id === activeShoe.id
+                    {presenter.variants.map((shoeVariant) => {
+                        const isSelected = shoeVariant.id === activeShoe.id
                         return (
                             <label
-                                key={shoe.id}
+                                key={shoeVariant.id}
                                 className="shoe-choice-card shoe-thumb-bg relative flex cursor-pointer items-center justify-center rounded-2xl bg-card/95 bg-cover bg-center p-3 shadow-md backdrop-blur-xs hover:-translate-y-0.5 sm:h-32 sm:w-36 sm:p-4">
                                 <input
                                     type="radio"
                                     name="hero-shoe-variant"
-                                    value={shoe.id}
+                                    value={shoeVariant.id}
                                     checked={isSelected}
-                                    onChange={() => vm.selectShoe(shoe.id)}
+                                    onChange={() => presenter.selectShoe(shoeVariant.id)}
                                     className="sr-only"
                                 />
                                 {isSelected && (
@@ -77,10 +69,11 @@ export function HeroShowcaseIsland({ shoes }: HeroShowcaseIslandProps) {
                                     </span>
                                 )}
                                 <img
-                                    src={shoe.thumbnail}
-                                    alt={`${shoe.name} (${shoe.colorway})`}
+                                    src={shoeVariant.thumbnail}
+                                    alt={`${shoeVariant.name} (${shoeVariant.colorway})`}
                                     width={127}
                                     height={103}
+                                    loading="eager"
                                     className="h-auto w-24 object-contain sm:w-28"
                                 />
                             </label>
