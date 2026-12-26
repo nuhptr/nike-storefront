@@ -1,7 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import type * as React from "react"
-import { cn } from "@views/components/ui/cn"
+import { mergeClasses } from "@views/components/ui/merge-classes"
 
 /**
  * Tailwind CSS v4 variant definitions for `Button` and button-styled anchor links (OCP).
@@ -46,7 +46,7 @@ export function Button({ className, variant, size, ...props }: ButtonProps) {
     return (
         <BaseButton
             data-slot="button"
-            className={cn(buttonVariants({ variant, size }), className)}
+            className={mergeClasses(buttonVariants({ variant, size }), className)}
             {...props}
         />
     )

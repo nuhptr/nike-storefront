@@ -7,7 +7,7 @@ import type { SiteMeta } from "@models/storefront.model"
  * Renders SEO metadata, Google Fonts (`Palanquin` & `Montserrat`), and global Tailwind v4 styles.
  */
 interface Props {
-    /** Document metadata slice supplied by `StorefrontViewModel.meta`. */
+    /** Document metadata slice supplied by `StorefrontPresenter.meta`. */
     meta: SiteMeta
 }
 
@@ -23,15 +23,19 @@ const { meta } = Astro.props
         <meta name="keywords" content={meta.keywords} />
         <meta name="author" content={meta.author} />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preload" as="image" href="/images/shoes/big-shoe1.png" fetchpriority="high" />
         <link
             href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Palanquin:wght@500;600;700&display=swap"
             rel="stylesheet"
         />
         <title>{meta.title}</title>
     </head>
-    <body class="min-h-screen antialiased bg-background text-foreground selection:bg-primary/15 selection:text-primary">
+    <body
+        class="min-h-screen bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary">
         <slot />
     </body>
 </html>

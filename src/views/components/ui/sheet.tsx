@@ -1,7 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 import type * as React from "react"
-import { cn } from "@views/components/ui/cn"
+import { mergeClasses } from "@views/components/ui/merge-classes"
 
 /** Root provider controlling open state for the slide-over `Sheet` drawer. */
 export const Sheet = Dialog.Root
@@ -30,7 +30,7 @@ export function SheetPopup({
             />
             <Dialog.Popup
                 data-slot="sheet-popup"
-                className={cn(
+                className={mergeClasses(
                     "fixed inset-y-0 right-0 z-50 flex h-svh w-80 max-w-[85dvw] flex-col border-l border-border bg-background p-6 shadow-2xl transition-transform duration-200 data-ending-style:translate-x-full data-starting-style:translate-x-full",
                     className,
                 )}
@@ -51,7 +51,7 @@ export function SheetTitle({ className, ...props }: React.ComponentProps<typeof 
     return (
         <Dialog.Title
             data-slot="sheet-title"
-            className={cn("font-display text-xl font-bold text-foreground", className)}
+            className={mergeClasses("font-display text-xl font-bold text-foreground", className)}
             {...props}
         />
     )
@@ -65,7 +65,7 @@ export function SheetDescription({
     return (
         <Dialog.Description
             data-slot="sheet-description"
-            className={cn("text-sm text-muted-foreground", className)}
+            className={mergeClasses("text-sm text-muted-foreground", className)}
             {...props}
         />
     )

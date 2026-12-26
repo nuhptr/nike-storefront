@@ -7,10 +7,16 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & Build Outputs
 node_modules
 dist
 dist-ssr
 .astro
+
+# Environment Secrets (keep .env.schema tracked)
+.env
+.env.local
+.env.*.local
 *.local
 
 # Editor directories and files
